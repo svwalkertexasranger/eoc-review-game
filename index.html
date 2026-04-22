@@ -1,0 +1,1085 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EOC Review</title>
+  <style>
+    :root {
+      --ink: #1d252d;
+      --muted: #56606b;
+      --blue: #1f6fb2;
+      --blue-dark: #144f82;
+      --red: #c74444;
+      --red-dark: #933232;
+      --green: #2f8a4b;
+      --gold-bg: #fff2c8;
+      --green-bg: #dff4de;
+      --cream: #fffaf0;
+      --line: rgba(29, 37, 45, 0.18);
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      min-height: 100vh;
+      background: #f4e7b7;
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 0.62rem 0.9rem;
+      background: #263241;
+      color: white;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.42;
+    }
+
+    .screen {
+      min-height: 100vh;
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .welcome {
+      display: none;
+      min-height: 100vh;
+      padding: 2rem;
+      background: var(--gold-bg);
+    }
+
+    .welcome.active {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .welcome-panel {
+      width: min(920px, 100%);
+      background: rgba(255, 255, 255, 0.62);
+      border: 2px solid rgba(111, 75, 8, 0.24);
+      border-radius: 8px;
+      padding: 1.6rem;
+    }
+
+    h1, h2, p {
+      margin-top: 0;
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .rules {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.8rem;
+      margin: 1rem 0 1.3rem;
+    }
+
+    .rule {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0.8rem;
+      background: rgba(255, 255, 255, 0.72);
+      min-height: 4.8rem;
+    }
+
+    .name-row {
+      display: flex;
+      gap: 0.7rem;
+      align-items: center;
+    }
+
+    .name-row input {
+      flex: 1;
+      min-width: 12rem;
+      padding: 0.65rem 0.75rem;
+      border-radius: 8px;
+      border: 2px solid rgba(29, 37, 45, 0.35);
+      background: white;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.7rem 1rem;
+      background: rgba(255, 255, 255, 0.82);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .student {
+      font-weight: 800;
+    }
+
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .tabs button {
+      background: white;
+      color: var(--ink);
+      border: 2px solid var(--line);
+      padding: 0.46rem 0.7rem;
+    }
+
+    .tabs button.active {
+      color: white;
+      background: #263241;
+      border-color: #263241;
+    }
+
+    .stats {
+      display: flex;
+      gap: 0.7rem;
+      align-items: center;
+      justify-content: flex-end;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .tier {
+      min-height: calc(100vh - 4.1rem);
+      display: none;
+      padding: 0.7rem;
+    }
+
+    .tier.active {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 0.55rem;
+    }
+
+    .tier-one { background: var(--gold-bg); }
+    .tier-two { background: var(--green-bg); }
+    .tier-three { background: #f4f0e6; }
+
+    .tier-title {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .tier-title h2 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .message {
+      min-height: 1.5rem;
+      color: #7a1f1f;
+      font-weight: 800;
+    }
+
+    .tier-status {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    .scoreboard {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0.35rem;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .scoreboard span {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.78);
+      padding: 0.35rem 0.5rem;
+      white-space: nowrap;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: minmax(150px, 20%) 1fr;
+      gap: 0.7rem;
+      min-height: 0;
+    }
+
+    .terms {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.38rem;
+      align-content: start;
+      min-height: 0;
+    }
+
+    .term {
+      min-height: 2rem;
+      border-radius: 8px;
+      background: var(--blue);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0.35rem 0.42rem;
+      font-weight: 800;
+      cursor: grab;
+      box-shadow: 0 2px 0 var(--blue-dark);
+      user-select: none;
+      font-size: 0.78rem;
+      line-height: 1.05;
+    }
+
+    .term:active {
+      cursor: grabbing;
+    }
+
+    .term.used {
+      visibility: hidden;
+    }
+
+    .term.selected {
+      outline: 4px solid #f0c44f;
+      background: #144f82;
+      transform: translateY(-1px);
+    }
+
+    .definitions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.45rem;
+      min-height: 0;
+    }
+
+    .definition {
+      border-radius: 8px;
+      border: 2px dashed rgba(147, 50, 50, 0.45);
+      background: var(--red);
+      color: white;
+      padding: 0.48rem;
+      min-height: 4.4rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      line-height: 1.15;
+      font-weight: 700;
+      position: relative;
+      overflow: hidden;
+      font-size: 0.96rem;
+    }
+
+    .definition.drag-over {
+      outline: 4px solid rgba(255, 255, 255, 0.78);
+      background: var(--red-dark);
+    }
+
+    .definition.matched {
+      background: var(--green);
+      border-style: solid;
+      border-color: rgba(16, 86, 36, 0.7);
+      color: white;
+    }
+
+    .matched-term {
+      display: inline-block;
+      align-self: flex-start;
+      margin-bottom: 0.28rem;
+      padding: 0.18rem 0.4rem;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      font-weight: 900;
+      font-size: 0.82rem;
+    }
+
+    .tier-three-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.7rem;
+      min-height: 0;
+    }
+
+    .source-card {
+      min-height: 0;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.72);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      overflow: hidden;
+    }
+
+    .source-card h3 {
+      margin: 0;
+      padding: 0.45rem 0.55rem;
+      font-size: 0.9rem;
+      background: #263241;
+      color: white;
+    }
+
+    .source-card img {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      object-fit: contain;
+      background: white;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.35rem;
+      padding: 0.45rem;
+    }
+
+    .choice {
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--ink);
+      border: 2px solid var(--line);
+      font-size: 0.76rem;
+      line-height: 1.05;
+      padding: 0.42rem;
+      min-height: 2.35rem;
+      font-weight: 900;
+    }
+
+    .choice.correct {
+      background: var(--green);
+      color: white;
+      border-color: #1f6437;
+    }
+
+    .choice.wrong {
+      background: #c74444;
+      color: white;
+      border-color: #933232;
+    }
+
+    .confetti {
+      position: fixed;
+      width: 8px;
+      height: 12px;
+      pointer-events: none;
+      z-index: 20;
+      animation: fall 780ms ease-out forwards;
+    }
+
+    @keyframes fall {
+      from { transform: translate(0, 0) rotate(0); opacity: 1; }
+      to { transform: translate(var(--x), 130px) rotate(240deg); opacity: 0; }
+    }
+
+    @media (max-width: 920px) {
+      .rules { grid-template-columns: 1fr; }
+      .topbar { grid-template-columns: 1fr; }
+      .stats { justify-content: flex-start; flex-wrap: wrap; }
+      .tabs { justify-content: flex-start; flex-wrap: wrap; }
+      .board { grid-template-columns: 1fr; }
+      .terms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .definitions { grid-template-columns: 1fr; }
+      .tier-three-grid { grid-template-columns: 1fr; }
+      .source-card { min-height: 520px; }
+    }
+
+    @media (max-height: 720px) and (min-width: 921px) {
+      .definition { min-height: 3.7rem; font-size: 0.86rem; }
+      .term { min-height: 1.7rem; font-size: 0.7rem; padding: 0.25rem; }
+      .source-card h3 { font-size: 0.8rem; }
+      .choice { font-size: 0.68rem; min-height: 2.1rem; padding: 0.3rem; }
+    }
+  </style>
+</head>
+<body>
+  <main id="welcome" class="welcome active">
+    <section class="welcome-panel">
+      <h1>EOC Review</h1>
+      <p>Enter your name, start the timer, and work through three independent practice pages.</p>
+      <div class="rules">
+        <div class="rule"><strong>Tier 1:</strong> Drag each blue term tile to the matching red definition tile.</div>
+        <div class="rule"><strong>Tier 2:</strong> Drag each blue term tile to the matching red scenario tile.</div>
+        <div class="rule"><strong>Scoring:</strong> Every drop or answer counts as an attempt. Correct matches turn green with a bell and confetti.</div>
+        <div class="rule"><strong>Resets:</strong> Three wrong answers in a row gives a warning. The fourth wrong answer scrambles and resets the page. No cursor movement for 45 seconds also scrambles the current page.</div>
+      </div>
+      <div class="name-row">
+        <label for="studentName"><strong>Name</strong></label>
+        <input id="studentName" autocomplete="name" placeholder="Type your name">
+        <button id="startBtn" disabled>Start</button>
+      </div>
+    </section>
+  </main>
+
+  <section id="app" class="screen">
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="student" id="studentBadge">Student:</div>
+        <nav class="tabs" aria-label="Practice tiers">
+          <button data-tab="tier1" class="active">Tier 1</button>
+          <button data-tab="tier2">Tier 2</button>
+          <button data-tab="tier3">Tier 3</button>
+        </nav>
+        <div class="stats">
+          <span id="timer">00:00</span>
+          <span id="attempts">Attempts: 0</span>
+          <button id="resetBtn">Reset Page</button>
+        </div>
+      </header>
+
+      <section id="tier1" class="tier tier-one active">
+        <div class="tier-title">
+          <h2>Tier 1: Terms to Definitions</h2>
+          <div class="tier-status">
+            <div class="message" id="message-tier1"></div>
+            <div class="scoreboard" aria-label="Tier 1 score">
+              <span id="tier1-score">Score: 0%</span>
+              <span id="tier1-right">Right: 0</span>
+              <span id="tier1-wrong">Wrong: 0</span>
+              <span id="tier1-attempts">Attempts: 0</span>
+            </div>
+          </div>
+        </div>
+        <div class="board">
+          <div class="terms" id="terms-tier1"></div>
+          <div class="definitions" id="defs-tier1"></div>
+        </div>
+      </section>
+
+      <section id="tier2" class="tier tier-two">
+        <div class="tier-title">
+          <h2>Tier 2: Terms to Scenarios</h2>
+          <div class="tier-status">
+            <div class="message" id="message-tier2"></div>
+            <div class="scoreboard" aria-label="Tier 2 score">
+              <span id="tier2-score">Score: 0%</span>
+              <span id="tier2-right">Right: 0</span>
+              <span id="tier2-wrong">Wrong: 0</span>
+              <span id="tier2-attempts">Attempts: 0</span>
+            </div>
+          </div>
+        </div>
+        <div class="board">
+          <div class="terms" id="terms-tier2"></div>
+          <div class="definitions" id="defs-tier2"></div>
+        </div>
+      </section>
+
+      <section id="tier3" class="tier tier-three">
+        <div class="tier-title">
+          <h2>Tier 3: Source-Based Multiple Choice</h2>
+          <div class="tier-status">
+            <div class="message" id="message-tier3">Plug-and-play items from the lead4ward IQ Tool PDF.</div>
+            <div class="scoreboard" aria-label="Tier 3 score">
+              <span id="tier3-score">Score: 0%</span>
+              <span id="tier3-right">Right: 0</span>
+              <span id="tier3-wrong">Wrong: 0</span>
+              <span id="tier3-attempts">Attempts: 0</span>
+            </div>
+          </div>
+        </div>
+        <div class="tier-three-grid" id="tier3-grid"></div>
+      </section>
+    </div>
+  </section>
+
+  <script src="tier3_question_bank.js"></script>
+  <script>
+    const TIER1_BANK = [
+      {
+        era: "Gilded Age",
+        items: [
+          { term: "Dawes Act", text: "A federal policy that divided reservation land into individual plots and pressured American Indians to assimilate." },
+          { term: "Political Machine", text: "An organization that traded services and favors for votes, often controlling city politics during the Gilded Age." },
+          { term: "Spoils System", text: "The practice of giving government jobs to political supporters instead of hiring based on merit." },
+          { term: "Populism", text: "A farmers' reform movement that called for changes such as railroad regulation and expanded democracy." }
+        ]
+      },
+      {
+        era: "Industrialization",
+        items: [
+          { term: "Monopoly", text: "A company or trust that controls most or all of the business in an industry." },
+          { term: "Labor Union", text: "An organization of workers formed to improve wages, hours, and working conditions." },
+          { term: "Free Enterprise", text: "An economic system in which private individuals and businesses make most production and price decisions." },
+          { term: "Transcontinental Railroad", text: "A rail line connecting the eastern and western United States, increasing migration, trade, and settlement." }
+        ]
+      },
+      {
+        era: "Progressive Era",
+        items: [
+          { term: "Muckraker", text: "A journalist or writer who exposed corruption, unsafe conditions, and social problems to push reform." },
+          { term: "16th Amendment", text: "Gave Congress the power to collect a federal income tax." },
+          { term: "17th Amendment", text: "Required U.S. senators to be elected directly by voters." },
+          { term: "19th Amendment", text: "Protected women's right to vote in national and state elections." }
+        ]
+      },
+      {
+        era: "Imperialism",
+        items: [
+          { term: "Imperialism", text: "A policy of extending a nation's power and influence through diplomacy, military force, or economic control." },
+          { term: "Spanish-American War", text: "An 1898 conflict that expanded U.S. influence in places such as Puerto Rico, Guam, and the Philippines." },
+          { term: "Open Door Policy", text: "A U.S. policy supporting equal trading rights in China for all nations." },
+          { term: "Panama Canal", text: "A waterway built to connect the Atlantic and Pacific Oceans and strengthen U.S. trade and naval power." }
+        ]
+      },
+      {
+        era: "World War I",
+        items: [
+          { term: "Trench Warfare", text: "A World War I fighting style using dug-in defensive positions that contributed to stalemate." },
+          { term: "Zimmermann Telegram", text: "A German message proposing an alliance with Mexico that helped push the United States toward World War I." },
+          { term: "Selective Service Act", text: "A law that authorized a military draft to raise troops for World War I." },
+          { term: "Treaty of Versailles", text: "The peace agreement ending World War I that punished Germany and helped create later tensions." }
+        ]
+      },
+      {
+        era: "Roaring Twenties",
+        items: [
+          { term: "Harlem Renaissance", text: "A flowering of African American literature, music, art, and culture in the 1920s." },
+          { term: "Prohibition", text: "The national ban on making, selling, and transporting alcoholic beverages." },
+          { term: "Red Scare", text: "A fear of communism and radical ideas that led to suspicion and limits on civil liberties." },
+          { term: "Nativism", text: "A preference for native-born Americans and hostility toward immigrants." }
+        ]
+      },
+      {
+        era: "Great Depression and New Deal",
+        items: [
+          { term: "Dust Bowl", text: "A drought and wind erosion disaster that damaged farms and forced many people to migrate from the Great Plains." },
+          { term: "New Deal", text: "Franklin Roosevelt's programs designed to provide relief, recovery, and reform during the Great Depression." },
+          { term: "Social Security Act", text: "A New Deal law creating pensions for older Americans and aid for some unemployed or vulnerable groups." },
+          { term: "FDIC", text: "A New Deal agency that insured bank deposits to help restore confidence in the banking system." }
+        ]
+      },
+      {
+        era: "World War II",
+        items: [
+          { term: "Lend-Lease", text: "A program that sent weapons and supplies to Allied nations before the United States entered World War II." },
+          { term: "Pearl Harbor", text: "The Japanese attack on December 7, 1941, that led the United States to enter World War II." },
+          { term: "Internment", text: "The forced relocation and confinement of Japanese Americans during World War II." },
+          { term: "Island Hopping", text: "An Allied strategy of capturing key Pacific islands while bypassing others." }
+        ]
+      },
+      {
+        era: "Cold War",
+        items: [
+          { term: "Containment", text: "The Cold War policy of limiting the spread of communism." },
+          { term: "Truman Doctrine", text: "A policy promising U.S. support to nations resisting communism." },
+          { term: "Marshall Plan", text: "A U.S. program that gave economic aid to rebuild Western Europe after World War II." },
+          { term: "Domino Theory", text: "The belief that if one country fell to communism, nearby countries could fall as well." }
+        ]
+      },
+      {
+        era: "Civil Rights and Modern America",
+        items: [
+          { term: "Civil Rights Act of 1964", text: "A law that outlawed segregation in public places and banned employment discrimination." },
+          { term: "Voting Rights Act of 1965", text: "A law that protected voting rights by attacking discriminatory barriers such as literacy tests." },
+          { term: "Great Society", text: "Lyndon Johnson's domestic program aimed at reducing poverty and expanding civil rights." },
+          { term: "Watergate", text: "A political scandal involving a break-in and cover-up that led to President Nixon's resignation." }
+        ]
+      }
+    ];
+
+    const TIER2_BANK = [
+      {
+        era: "Gilded Age",
+        items: [
+          { term: "Dawes Act", text: "Reservation land is divided into individual plots, and Native families are pressured to adopt white farming culture." },
+          { term: "Political Machine", text: "A city boss helps immigrants find jobs and housing in exchange for votes on election day." },
+          { term: "Spoils System", text: "A new president rewards loyal campaign workers with government jobs." },
+          { term: "Populism", text: "Farmers demand railroad regulation, coinage of silver, and more political power for ordinary citizens." }
+        ]
+      },
+      {
+        era: "Industrialization",
+        items: [
+          { term: "Monopoly", text: "One corporation buys out competitors until it controls almost an entire industry." },
+          { term: "Labor Union", text: "Workers organize a strike to demand safer factories and shorter workdays." },
+          { term: "Free Enterprise", text: "Entrepreneurs start businesses, compete for customers, and set prices with limited government control." },
+          { term: "Transcontinental Railroad", text: "Western farmers and ranchers can ship goods to eastern markets much faster." }
+        ]
+      },
+      {
+        era: "Progressive Era",
+        items: [
+          { term: "Muckraker", text: "A writer publishes photographs and reports exposing unsafe food production and political corruption." },
+          { term: "16th Amendment", text: "Congress creates a tax based on personal income, affecting higher earners more heavily." },
+          { term: "17th Amendment", text: "Voters, rather than state legislatures, choose who will represent them in the U.S. Senate." },
+          { term: "19th Amendment", text: "After decades of suffrage activism, women gain constitutional protection for voting rights." }
+        ]
+      },
+      {
+        era: "Imperialism",
+        items: [
+          { term: "Imperialism", text: "The United States seeks overseas markets, naval bases, and strategic territories." },
+          { term: "Spanish-American War", text: "After conflict with Spain, the United States gains influence in the Caribbean and Pacific." },
+          { term: "Open Door Policy", text: "U.S. leaders argue that all nations should have equal trade access to China." },
+          { term: "Panama Canal", text: "Ships can travel between oceans without sailing around South America." }
+        ]
+      },
+      {
+        era: "World War I",
+        items: [
+          { term: "Trench Warfare", text: "Machine guns, artillery, and defensive lines make it hard for either side to advance." },
+          { term: "Zimmermann Telegram", text: "Americans are angered by a German proposal that Mexico attack the United States." },
+          { term: "Selective Service Act", text: "Millions of young men register so the government can expand the armed forces." },
+          { term: "Treaty of Versailles", text: "Germany is blamed, forced to pay reparations, and loses territory after the war." }
+        ]
+      },
+      {
+        era: "Roaring Twenties",
+        items: [
+          { term: "Harlem Renaissance", text: "Jazz, poetry, novels, and visual art highlight African American creativity and identity." },
+          { term: "Prohibition", text: "Illegal speakeasies and bootlegging grow after alcohol is banned nationwide." },
+          { term: "Red Scare", text: "Fear of communists leads to raids, arrests, and suspicion of immigrants and radicals." },
+          { term: "Nativism", text: "Immigration quotas are passed because many Americans fear newcomers from southern and eastern Europe." }
+        ]
+      },
+      {
+        era: "Great Depression and New Deal",
+        items: [
+          { term: "Dust Bowl", text: "Families leave Oklahoma and nearby states after drought and dust storms destroy farms." },
+          { term: "New Deal", text: "The federal government creates jobs programs, bank reforms, and aid for struggling Americans." },
+          { term: "Social Security Act", text: "Older Americans receive pensions funded through payroll taxes." },
+          { term: "FDIC", text: "A bank failure no longer means depositors automatically lose all their insured savings." }
+        ]
+      },
+      {
+        era: "World War II",
+        items: [
+          { term: "Lend-Lease", text: "The United States sends military supplies to Britain and other Allies before declaring war." },
+          { term: "Pearl Harbor", text: "A surprise attack on a U.S. naval base causes Congress to declare war on Japan." },
+          { term: "Internment", text: "Japanese American families are forced from their homes and moved to camps during wartime." },
+          { term: "Island Hopping", text: "Allied forces capture selected Pacific islands to move closer to Japan." }
+        ]
+      },
+      {
+        era: "Cold War",
+        items: [
+          { term: "Containment", text: "U.S. leaders support alliances and military action to stop communism from spreading." },
+          { term: "Truman Doctrine", text: "The United States promises aid to Greece and Turkey to resist communist influence." },
+          { term: "Marshall Plan", text: "American money helps rebuild European economies and reduce the appeal of communism." },
+          { term: "Domino Theory", text: "Policy makers fear that communist victory in Vietnam could influence nearby countries." }
+        ]
+      },
+      {
+        era: "Civil Rights and Modern America",
+        items: [
+          { term: "Civil Rights Act of 1964", text: "Segregated restaurants, hotels, and workplaces face new federal legal restrictions." },
+          { term: "Voting Rights Act of 1965", text: "Federal officials can act against literacy tests and other barriers that block Black voters." },
+          { term: "Great Society", text: "Programs such as Medicare, Medicaid, and anti-poverty efforts expand the federal role." },
+          { term: "Watergate", text: "A burglary investigation reveals a cover-up and damages public trust in the presidency." }
+        ]
+      }
+    ];
+
+    const tierData = {
+      tier1: {
+        type: "match",
+        seconds: 0,
+        attempts: 0,
+        correct: 0,
+        wrong: 0,
+        wrongStreak: 0,
+        timerId: null,
+        completed: new Set(),
+        items: [],
+        bank: TIER1_BANK
+      },
+      tier2: {
+        type: "match",
+        seconds: 0,
+        attempts: 0,
+        correct: 0,
+        wrong: 0,
+        wrongStreak: 0,
+        timerId: null,
+        completed: new Set(),
+        items: [],
+        bank: TIER2_BANK
+      },
+      tier3: {
+        type: "mc",
+        seconds: 0,
+        attempts: 0,
+        correct: 0,
+        wrong: 0,
+        wrongStreak: 0,
+        timerId: null,
+        completed: new Set(),
+        items: [],
+        bank: window.TIER3_QUESTION_BANK || []
+      }
+    };
+
+    let activeTier = "tier1";
+    let idleDeadline = null;
+    const idleLimit = 45000;
+    const selectedTerms = { tier1: null, tier2: null };
+
+    const startBtn = document.querySelector("#startBtn");
+    const nameInput = document.querySelector("#studentName");
+    const welcome = document.querySelector("#welcome");
+    const app = document.querySelector("#app");
+    const timer = document.querySelector("#timer");
+    const attempts = document.querySelector("#attempts");
+    const resetBtn = document.querySelector("#resetBtn");
+    const studentBadge = document.querySelector("#studentBadge");
+
+    nameInput.addEventListener("input", () => {
+      startBtn.disabled = nameInput.value.trim().length === 0;
+    });
+
+    startBtn.addEventListener("click", () => {
+      if (!nameInput.value.trim()) return;
+      studentBadge.textContent = `Student: ${nameInput.value.trim()}`;
+      welcome.classList.remove("active");
+      app.classList.add("active");
+      renderAll();
+      switchTier("tier1");
+      resetIdleClock();
+    });
+
+    document.querySelectorAll(".tabs button").forEach(button => {
+      button.addEventListener("click", () => switchTier(button.dataset.tab));
+    });
+
+    resetBtn.addEventListener("click", () => resetTier(activeTier, "Page reset and scrambled."));
+
+    ["mousemove", "pointermove", "keydown", "dragstart", "touchstart"].forEach(eventName => {
+      document.addEventListener(eventName, resetIdleClock, { passive: true });
+    });
+
+    function renderAll() {
+      renderMatchTier("tier1");
+      renderMatchTier("tier2");
+      renderTier3();
+    }
+
+    function switchTier(id) {
+      activeTier = id;
+      document.querySelectorAll(".tier").forEach(tier => tier.classList.toggle("active", tier.id === id));
+      document.querySelectorAll(".tabs button").forEach(button => button.classList.toggle("active", button.dataset.tab === id));
+      Object.keys(tierData).forEach(key => stopTimer(key));
+      startTimer(id);
+      updateStats();
+      resetIdleClock();
+    }
+
+    function renderMatchTier(id) {
+      const data = tierData[id];
+      if (data.items.length === 0) {
+        data.items = pickMatchItems(data.bank);
+      }
+      const termBox = document.querySelector(`#terms-${id}`);
+      const defBox = document.querySelector(`#defs-${id}`);
+      termBox.innerHTML = "";
+      defBox.innerHTML = "";
+      shuffle([...data.items]).forEach(item => {
+        const tile = document.createElement("div");
+        tile.className = "term";
+        tile.textContent = item.term;
+        tile.draggable = true;
+        tile.dataset.term = item.term;
+        tile.addEventListener("dragstart", event => {
+          event.dataTransfer.setData("text/plain", item.term);
+        });
+        tile.addEventListener("click", () => selectTerm(id, item.term, tile));
+        termBox.append(tile);
+      });
+      shuffle([...data.items]).forEach(item => {
+        const target = document.createElement("div");
+        target.className = "definition";
+        target.dataset.term = item.term;
+        target.textContent = item.text;
+        target.addEventListener("dragover", event => {
+          event.preventDefault();
+          target.classList.add("drag-over");
+        });
+        target.addEventListener("dragleave", () => target.classList.remove("drag-over"));
+        target.addEventListener("drop", event => {
+          event.preventDefault();
+          target.classList.remove("drag-over");
+          checkMatch(id, event.dataTransfer.getData("text/plain"), target);
+        });
+        target.addEventListener("click", () => {
+          if (selectedTerms[id]) checkMatch(id, selectedTerms[id], target);
+        });
+        defBox.append(target);
+      });
+    }
+
+    function renderTier3() {
+      const data = tierData.tier3;
+      if (data.items.length === 0) {
+        data.items = pickTier3Questions();
+      }
+      const grid = document.querySelector("#tier3-grid");
+      grid.innerHTML = "";
+      data.items.forEach(item => {
+        const source = document.createElement("article");
+        source.className = "source-card";
+        source.dataset.id = item.id;
+        const title = document.createElement("h3");
+        title.textContent = item.title;
+        const image = document.createElement("img");
+        image.src = item.image;
+        image.alt = `${item.title} source question`;
+        const choices = document.createElement("div");
+        choices.className = "choices";
+        item.letters.forEach(letter => {
+          const button = document.createElement("button");
+          button.className = "choice";
+          button.textContent = letter;
+          button.setAttribute("aria-label", `Answer ${letter} for ${item.title}`);
+          button.addEventListener("click", () => checkChoice(item, letter, button, source));
+          choices.append(button);
+        });
+        source.append(title, image, choices);
+        grid.append(source);
+      });
+    }
+
+    function checkMatch(id, draggedTerm, target) {
+      const data = tierData[id];
+      if (target.classList.contains("matched")) return;
+      data.attempts += 1;
+      if (draggedTerm === target.dataset.term) {
+        data.correct += 1;
+        data.wrongStreak = 0;
+        data.completed.add(draggedTerm);
+        target.classList.add("matched");
+        target.innerHTML = `<span class="matched-term">${draggedTerm}</span><span>${target.textContent}</span>`;
+        const tile = document.querySelector(`#terms-${id} [data-term="${cssEscape(draggedTerm)}"]`);
+        if (tile) tile.classList.add("used");
+        celebrate(target);
+        playBell();
+        setMessage(id, "Correct match.");
+      } else {
+        data.wrong += 1;
+        handleWrong(id);
+      }
+      clearSelectedTerm(id);
+      updateStats();
+    }
+
+    function checkChoice(item, letter, button, card) {
+      const data = tierData.tier3;
+      if (data.completed.has(item.id)) return;
+      data.attempts += 1;
+      if (letter === item.correct) {
+        data.correct += 1;
+        data.wrongStreak = 0;
+        data.completed.add(item.id);
+        button.classList.add("correct");
+        card.querySelectorAll(".choice").forEach(choice => choice.disabled = true);
+        celebrate(card);
+        playBell();
+        setMessage("tier3", "Correct answer.");
+      } else {
+        data.wrong += 1;
+        button.classList.add("wrong");
+        handleWrong("tier3");
+      }
+      updateStats();
+    }
+
+    function handleWrong(id) {
+      const data = tierData[id];
+      data.wrongStreak += 1;
+      playBuzzer();
+      if (data.wrongStreak === 3) {
+        setMessage(id, "Warning: one more wrong answer will scramble and reset this page.");
+      } else if (data.wrongStreak >= 4) {
+        resetTier(id, "Four wrong answers in a row. Page scrambled and reset.");
+      } else {
+        setMessage(id, "Try again.");
+      }
+    }
+
+    function resetTier(id, note) {
+      const data = tierData[id];
+      data.seconds = 0;
+      data.wrongStreak = 0;
+      data.completed = new Set();
+      clearSelectedTerm(id);
+      if (data.type === "match") {
+        const previousTerms = data.items.map(item => item.term);
+        data.items = pickMatchItems(data.bank, previousTerms);
+        renderMatchTier(id);
+      }
+      if (data.type === "mc") {
+        const previousIds = data.items.map(item => item.id);
+        data.items = pickTier3Questions(previousIds);
+        renderTier3();
+      }
+      setMessage(id, note);
+      if (id === activeTier) {
+        stopTimer(id);
+        startTimer(id);
+      }
+      updateStats();
+      resetIdleClock();
+    }
+
+    function startTimer(id) {
+      if (tierData[id].timerId) return;
+      tierData[id].timerId = setInterval(() => {
+        tierData[id].seconds += 1;
+        if (id === activeTier) updateStats();
+      }, 1000);
+    }
+
+    function stopTimer(id) {
+      clearInterval(tierData[id].timerId);
+      tierData[id].timerId = null;
+    }
+
+    function updateStats() {
+      const data = tierData[activeTier];
+      const minutes = String(Math.floor(data.seconds / 60)).padStart(2, "0");
+      const seconds = String(data.seconds % 60).padStart(2, "0");
+      timer.textContent = `${minutes}:${seconds}`;
+      attempts.textContent = `Attempts: ${data.attempts}`;
+      updateScoreboards();
+    }
+
+    function updateScoreboards() {
+      Object.entries(tierData).forEach(([id, data]) => {
+        const score = data.attempts === 0 ? 0 : Math.round((data.correct / data.attempts) * 100);
+        document.querySelector(`#${id}-score`).textContent = `Score: ${score}%`;
+        document.querySelector(`#${id}-right`).textContent = `Right: ${data.correct}`;
+        document.querySelector(`#${id}-wrong`).textContent = `Wrong: ${data.wrong}`;
+        document.querySelector(`#${id}-attempts`).textContent = `Attempts: ${data.attempts}`;
+      });
+    }
+
+    function setMessage(id, text) {
+      const box = document.querySelector(`#message-${id}`);
+      if (box) box.textContent = text;
+    }
+
+    function resetIdleClock() {
+      if (!app.classList.contains("active")) return;
+      clearTimeout(idleDeadline);
+      idleDeadline = setTimeout(() => {
+        resetTier(activeTier, "No cursor movement for 45 seconds. Page scrambled and reset.");
+      }, idleLimit);
+    }
+
+    function celebrate(element) {
+      const rect = element.getBoundingClientRect();
+      const colors = ["#1f6fb2", "#f0c44f", "#2f8a4b", "#c74444", "#ffffff"];
+      for (let i = 0; i < 20; i += 1) {
+        const bit = document.createElement("span");
+        bit.className = "confetti";
+        bit.style.left = `${rect.left + rect.width / 2}px`;
+        bit.style.top = `${rect.top + 12}px`;
+        bit.style.background = colors[i % colors.length];
+        bit.style.setProperty("--x", `${Math.random() * 220 - 110}px`);
+        document.body.append(bit);
+        setTimeout(() => bit.remove(), 850);
+      }
+    }
+
+    function playBell() {
+      tone([660, 880, 990], 0.1, "sine", 0.08);
+    }
+
+    function playBuzzer() {
+      tone([130, 95], 0.18, "sawtooth", 0.06);
+    }
+
+    function tone(frequencies, duration, type, volume) {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      const context = new AudioContext();
+      let start = context.currentTime;
+      frequencies.forEach(freq => {
+        const osc = context.createOscillator();
+        const gain = context.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(volume, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+        osc.connect(gain);
+        gain.connect(context.destination);
+        osc.start(start);
+        osc.stop(start + duration);
+        start += duration;
+      });
+      setTimeout(() => context.close(), (duration * frequencies.length + 0.1) * 1000);
+    }
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function pickTier3Questions(excludeIds = []) {
+      const bank = tierData.tier3.bank;
+      if (!bank.length) return [];
+      const excluded = new Set(excludeIds);
+      const fresh = bank.filter(item => !excluded.has(item.id));
+      const source = fresh.length >= 3 ? fresh : bank;
+      return shuffle([...source]).slice(0, 3);
+    }
+
+    function pickMatchItems(bank, excludeTerms = []) {
+      if (!bank || !bank.length) return [];
+      const excluded = new Set(excludeTerms);
+      return shuffle([...bank]).map(group => {
+        const fresh = group.items.filter(item => !excluded.has(item.term));
+        const source = fresh.length ? fresh : group.items;
+        return shuffle([...source])[0];
+      });
+    }
+
+    function selectTerm(id, term, tile) {
+      if (tile.classList.contains("used")) return;
+      clearSelectedTerm(id);
+      selectedTerms[id] = term;
+      tile.classList.add("selected");
+      setMessage(id, `Selected: ${term}. Tap a red tile to match.`);
+      resetIdleClock();
+    }
+
+    function clearSelectedTerm(id) {
+      selectedTerms[id] = null;
+      document.querySelectorAll(`#terms-${id} .term.selected`).forEach(tile => tile.classList.remove("selected"));
+    }
+
+    function cssEscape(value) {
+      if (window.CSS && CSS.escape) return CSS.escape(value);
+      return value.replace(/"/g, '\\"');
+    }
+  </script>
+</body>
+</html>
